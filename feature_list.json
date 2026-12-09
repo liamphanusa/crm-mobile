@@ -1,0 +1,65 @@
+{
+  "project": "crm-mobile",
+  "features": [
+    {
+      "id": "M1",
+      "name": "Khởi tạo project",
+      "acceptance": "Expo SDK 58, TS strict, navigation (5 tab + native stack), design system §2.7, API client + token (Bearer, 401→AuthExpired), feature_list.json, init.sh, log phiên; init.sh + expo export ios pass",
+      "status": "đạt"
+    },
+    {
+      "id": "M2",
+      "name": "Đăng nhập / đăng ký",
+      "acceptance": "Email + mật khẩu, chọn tenant khi 1 email có 2 tenant (như web F16), lưu token vào SecureStore, đăng xuất",
+      "status": "đạt"
+    },
+    {
+      "id": "M3",
+      "name": "Liên hệ",
+      "acceptance": "Danh sách + tìm kiếm, chi tiết + timeline, thêm/sửa liên hệ",
+      "status": "đạt"
+    },
+    {
+      "id": "M4",
+      "name": "Pipeline",
+      "acceptance": "Board bảo hiểm + BĐS (theo module tenant F24), xem deal, đổi stage",
+      "status": "đạt"
+    },
+    {
+      "id": "M5",
+      "name": "Lịch hẹn",
+      "acceptance": "Danh sách lịch hẹn, chi tiết, xem lịch trống theo giờ tenant",
+      "status": "đạt"
+    },
+    {
+      "id": "M6",
+      "name": "Cuộc gọi AI",
+      "acceptance": "Log cuộc gọi Retell + chi tiết (tên, SĐT, tóm tắt, link đặt lịch)",
+      "status": "đạt"
+    },
+    {
+      "id": "M7",
+      "name": "Thanh toán",
+      "acceptance": "Xem trạng thái gói + ngày trial; mua gói $9.99/tháng qua Apple IAP; mở Customer Portal bằng trình duyệt trong app",
+      "status": "đạt"
+    },
+    {
+      "id": "M8",
+      "name": "Push",
+      "acceptance": "Nhận push khi có booking mới; bấm push mở đúng lịch hẹn",
+      "status": "chưa đạt"
+    },
+    {
+      "id": "M9",
+      "name": "Cài đặt",
+      "acceptance": "Giờ làm việc, loại lịch hẹn, tên hiển thị, email/phone liên hệ, logo",
+      "status": "chưa đạt"
+    },
+    {
+      "id": "M10",
+      "name": "TestFlight + App Store",
+      "acceptance": "Build EAS, TestFlight nội bộ, screenshots, nộp App Store (bước Mac do Liam làm)",
+      "status": "chưa đạt"
+    }
+  ]
+}

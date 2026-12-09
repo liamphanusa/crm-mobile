@@ -1,0 +1,45 @@
+{
+  "identifier" : "7A1C0D52",
+  "nonRenewingSubscriptions" : [],
+  "products" : [],
+  "settings" : {
+    "_applicationInternalID" : "0",
+    "_developerTeamID" : "",
+    "_lastSynchronizedDate" : 0
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "21380001",
+      "localizations" : [],
+      "name" : "CRM Agent Membership",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "9.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6740000001",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "CRM Agent monthly membership",
+              "displayName" : "CRM Agent Membership",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.crmagent.app.membership",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Membership monthly",
+          "subscriptionGroupID" : "21380001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : []
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}
