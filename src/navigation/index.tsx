@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
+import * as Notifications from 'expo-notifications';
+import { NavigationContainer, NavigatorScreenParams, StackActions, createNavigationContainerRef } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { colors } from '../theme';
@@ -18,13 +19,16 @@ import { BillingScreen } from '../screens/billing';
 import { GuestFlow, SplashScreen } from '../screens/auth';
 import { AuthProvider, useAuth } from '../auth/AuthContext';
 import { isBillingBlocked, useBillingBlocked } from '../auth/billingGate';
+import { configureNotificationHandler, responseKey, targetFromResponse } from '../push/push';
+
+configureNotificationHandler();
 
 export type RootStackParamList = {
-  Tabs: undefined;
+  Tabs: NavigatorScreenParams<TabParamList> | undefined;
   ContactDetail: { id: number };
   ContactForm: { id?: number };
   DealDetail: { id: number };
-  AppointmentDetail: { id: number };
+  AppointmentDetail: { id: number; fromPush?: boolean };
   CallDetail: { id: number };
   Availability: undefined;
   Billing: undefined;
@@ -74,16 +78,60 @@ function goBillingIfBlocked() {
   if (isBillingBlocked() && navRef.isReady() && navRef.getCurrentRoute()?.name !== 'Billing') navRef.navigate('Billing');
 }
 
+// M8: bấm push → AppointmentDetail theo appointment_id; thiếu/sai id → danh sách lịch hẹn. Chỉ khi đã đăng nhập
+// và NavigationContainer sẵn sàng; nếu chưa (app bị kill, đang khởi động) thì giữ lại cho onReady xử lý.
+let pendingPush: Notifications.NotificationResponse | null = null;
+let lastHandledKey: string | null = null;
+
+function openFromPush(resp: Notifications.NotificationResponse): void {
+  const key = responseKey(resp);
+  if (key && key === lastHandledKey) return; // listener + last-response báo trùng cùng 1 lần bấm
+  if (!navRef.isReady()) {
+    pendingPush = resp;
+    return;
+  }
+  lastHandledKey = key;
+  pendingPush = null;
+  if (isBillingBlocked()) return; // gói bị khóa: ở lại màn Thanh toán
+  const t = targetFromResponse(resp);
+  if (t.kind === 'appointment') navRef.navigate('AppointmentDetail', { id: t.id, fromPush: true });
+  else navRef.dispatch(StackActions.popTo('Tabs', { screen: 'Appointments' }));
+}
+
+function onNavReady() {
+  goBillingIfBlocked();
+  if (pendingPush) openFromPush(pendingPush);
+}
+
 function Gate() {
   const { state } = useAuth();
   const blocked = useBillingBlocked();
   useEffect(() => {
     if (blocked) goBillingIfBlocked();
   }, [blocked]);
+  const authed = state === 'authed';
+  // Foreground/background: listener. Killed: last response lúc khởi động (sau khi đã đăng nhập).
+  useEffect(() => {
+    if (!authed) {
+      pendingPush = null; // chưa/không đăng nhập: không mở dữ liệu của ai
+      return;
+    }
+    const sub = Notifications.addNotificationResponseReceivedListener((r) => openFromPush(r));
+    let alive = true;
+    void Notifications.getLastNotificationResponseAsync()
+      .then((r) => {
+        if (alive && r) openFromPush(r);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+      sub.remove();
+    };
+  }, [authed]);
   if (state === 'checking') return <SplashScreen />;
   if (state === 'guest') return <GuestFlow />;
   return (
-    <NavigationContainer ref={navRef} onReady={goBillingIfBlocked}>
+    <NavigationContainer ref={navRef} onReady={onNavReady}>
       <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName={blocked ? 'Billing' : 'Tabs'}>
         <Stack.Screen name="Tabs" component={Tabs} />
         <Stack.Screen name="ContactDetail" component={ContactDetailScreen} options={{ ...header, headerShown: true, title: 'Chi tiết liên hệ', headerBackTitle: 'Liên hệ' }} />

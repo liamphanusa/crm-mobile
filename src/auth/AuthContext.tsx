@@ -3,6 +3,7 @@ import { AuthExpired, clearToken, getToken, onUnauthorized } from '../api/client
 import { checkSession, logout } from '../api/auth';
 import { getBillingStatus } from '../api/billing';
 import { setBillingBlocked } from './billingGate';
+import { ensurePushRegistered, subscribeTokenRefresh, unregisterPush } from '../push/push';
 
 export type AuthState = 'checking' | 'authed' | 'guest';
 type Ctx = { state: AuthState; signedIn: () => void; signOut: () => Promise<void> };
@@ -77,8 +78,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [state]);
 
+  // M8: chỉ khi đang đăng nhập → xin quyền (1 lần) + đăng ký token push cho TÀI KHOẢN HIỆN TẠI (Bearer của nó).
+  // Đổi tài khoản = đăng xuất (unregister) rồi đăng nhập → state quay lại 'authed' → đăng ký lại cho tài khoản mới.
+  // Token APNs đổi → listener đăng ký lại. Lỗi push không bao giờ ảnh hưởng đăng nhập.
+  useEffect(() => {
+    if (state !== 'authed') return;
+    void ensurePushRegistered();
+    return subscribeTokenRefresh();
+  }, [state]);
+
   const signedIn = useCallback(() => setState('authed'), []);
   const signOut = useCallback(async () => {
+    await unregisterPush(); // cần Bearer → TRƯỚC logout (revoke + xóa token); lỗi mạng vẫn xóa local
     await logout();
     setState('guest');
   }, []);

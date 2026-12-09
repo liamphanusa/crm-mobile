@@ -47,7 +47,7 @@
       "id": "M8",
       "name": "Push",
       "acceptance": "Nhận push khi có booking mới; bấm push mở đúng lịch hẹn",
-      "status": "chưa đạt"
+      "status": "đạt"
     },
     {
       "id": "M9",

@@ -2,11 +2,12 @@
 // Bỏ qua reminder_draft/reminder_note. Ghi chú trống → ẩn hàng.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useNavigation, NavigationProp, useRoute, RouteProp } from '@react-navigation/native';
+import { useNavigation, NavigationProp, StackActions, useRoute, RouteProp } from '@react-navigation/native';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
 import { errorMessage } from '../../api/auth';
+import { ApiError } from '../../api/client';
 import { Appointment, getAppointment } from '../../api/appointments';
 import type { RootStackParamList } from '../../navigation';
 import { formatDate, formatTimeRange } from '../../utils/date';
@@ -14,7 +15,7 @@ import { colors, spacing, typography } from '../../theme';
 
 export function AppointmentDetailScreen() {
   const nav = useNavigation<NavigationProp<RootStackParamList>>();
-  const { id } = useRoute<RouteProp<RootStackParamList, 'AppointmentDetail'>>().params;
+  const { id, fromPush } = useRoute<RouteProp<RootStackParamList, 'AppointmentDetail'>>().params;
   const [appt, setAppt] = useState<Appointment | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -32,6 +33,11 @@ export function AppointmentDetailScreen() {
       setError(null);
     } catch (e) {
       if (n !== seq.current) return;
+      // M8: mở từ push mà lịch hẹn không còn (404) → về danh sách lịch hẹn, không để màn lỗi.
+      if (fromPush && e instanceof ApiError && e.status === 404) {
+        nav.dispatch(StackActions.popTo('Tabs', { screen: 'Appointments' }));
+        return;
+      }
       setError(errorMessage(e));
     } finally {
       if (n === seq.current) {
@@ -39,7 +45,7 @@ export function AppointmentDetailScreen() {
         setRefreshing(false);
       }
     }
-  }, [id]);
+  }, [id, fromPush, nav]);
 
   useEffect(() => { void load(); }, [load]);
 
