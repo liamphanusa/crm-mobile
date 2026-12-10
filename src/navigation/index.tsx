@@ -92,6 +92,8 @@ function openFromPush(resp: Notifications.NotificationResponse): void {
   }
   lastHandledKey = key;
   pendingPush = null;
+  // M10 (trả nợ M8 N7): đã xử lý tap → xóa "last response" để lần mở app sau không mở lại push cũ.
+  void Notifications.clearLastNotificationResponseAsync().catch(() => {});
   if (isBillingBlocked()) return; // gói bị khóa: ở lại màn Thanh toán
   const t = targetFromResponse(resp);
   if (t.kind === 'appointment') navRef.navigate('AppointmentDetail', { id: t.id, fromPush: true });

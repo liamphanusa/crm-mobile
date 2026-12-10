@@ -59,7 +59,7 @@
       "id": "M10",
       "name": "TestFlight + App Store",
       "acceptance": "Build EAS, TestFlight nội bộ, screenshots, nộp App Store (bước Mac do Liam làm)",
-      "status": "chưa đạt"
+      "status": "đạt"
     }
   ]
 }

@@ -85,6 +85,7 @@ beforeEach(async () => {
   N.requestPermissionsAsync.mockReset().mockResolvedValue({ granted: true, canAskAgain: true });
   N.getExpoPushTokenAsync.mockReset().mockResolvedValue({ data: TOKEN });
   N.getLastNotificationResponseAsync.mockReset().mockResolvedValue(null);
+  N.clearLastNotificationResponseAsync.mockReset().mockResolvedValue(undefined);
   N.addNotificationResponseReceivedListener.mockReset().mockImplementation((fn) => { responseListener = fn; return { remove: jest.fn() }; });
   N.addPushTokenListener.mockReset().mockImplementation((fn) => { tokenListener = fn; return { remove: jest.fn() }; });
   await SecureStore.setItemAsync(TOKEN_KEY, 'slug.secret');
@@ -409,6 +410,44 @@ describe('bấm push → màn đúng', () => {
     await act(async () => { responseListener!(r); });
     await flush();
     expect(allPaths().filter((p) => p === '/api/appointments/42')).toHaveLength(1);
+  });
+
+  it('M10/N7 đã xử lý tap (killed) → clearLastNotificationResponseAsync gọi đúng 1 lần', async () => {
+    handler = apptHandler;
+    N.getLastNotificationResponseAsync.mockResolvedValue(response({ appointment_id: 42, type: 'booking' }, 'clr-1'));
+    await mount();
+    await flush();
+    expect(allPaths()).toContain('/api/appointments/42');
+    expect(N.clearLastNotificationResponseAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it('M10/N7 đã xử lý tap (listener) → clear; báo trùng cùng lần bấm → không clear thêm', async () => {
+    handler = apptHandler;
+    const r = response({ appointment_id: 42, type: 'booking' }, 'clr-2');
+    await mount();
+    await act(async () => { responseListener!(r); });
+    await flush();
+    await act(async () => { responseListener!(r); });
+    await flush();
+    expect(N.clearLastNotificationResponseAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it('M10/N7 chưa xử lý (chưa đăng nhập) → KHÔNG clear, không đọc last response', async () => {
+    handler = apptHandler;
+    await SecureStore.deleteItemAsync(TOKEN_KEY);
+    N.getLastNotificationResponseAsync.mockResolvedValue(response({ appointment_id: 42, type: 'booking' }, 'clr-3'));
+    await mount();
+    expect(N.clearLastNotificationResponseAsync).not.toHaveBeenCalled();
+    expect(N.getLastNotificationResponseAsync).not.toHaveBeenCalled();
+  });
+
+  it('M10/N7 clear ném lỗi → không crash, vẫn mở đúng lịch hẹn', async () => {
+    handler = apptHandler;
+    N.clearLastNotificationResponseAsync.mockRejectedValue(new Error('boom'));
+    N.getLastNotificationResponseAsync.mockResolvedValue(response({ appointment_id: 42, type: 'booking' }, 'clr-4'));
+    await mount();
+    await flush();
+    expect(text()).toContain('Gặp khách');
   });
 
   it('gói bị khóa (billing_blocked) → bấm push không đẩy ra khỏi màn Thanh toán', async () => {
