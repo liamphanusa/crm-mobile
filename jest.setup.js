@@ -26,3 +26,8 @@ jest.mock('expo-notifications', () => {
     clearLastNotificationResponseAsync: jest.fn(async () => {}),
   };
 });
+
+// M9: expo-image-picker không chạy trong Jest — mock mặc định (test settings ghi đè).
+jest.mock('expo-image-picker', () => ({
+  launchImageLibraryAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+}));

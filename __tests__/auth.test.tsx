@@ -294,10 +294,11 @@ describe('đăng xuất', () => {
     await loggedInSettings();
     reply(200, { ok: true });
     await press('logout');
-    const c = calls();
-    expect(c[1].path).toBe('/api/auth/token/revoke');
-    expect(c[1].init.method).toBe('POST');
-    expect(c[1].init.headers.Authorization).toBe('Bearer tok-live');
+    // M9: màn Cài đặt tự tải /api/settings + /api/auth/status khi mở → tìm lời gọi revoke theo đường dẫn, không theo thứ tự.
+    const rev = calls().find((x) => x.path === '/api/auth/token/revoke')!;
+    expect(rev).toBeDefined();
+    expect(rev.init.method).toBe('POST');
+    expect(rev.init.headers.Authorization).toBe('Bearer tok-live');
     expect(store.has(TOKEN_KEY)).toBe(false);
     expect(has('login-submit')).toBe(true);
   });

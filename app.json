@@ -17,7 +17,8 @@
     "plugins": [
       "expo-secure-store",
       "expo-web-browser",
-      "expo-notifications"
+      "expo-notifications",
+      ["expo-image-picker", { "photosPermission": "Cho phép CRM Agent Việt chọn ảnh từ thư viện để đặt logo doanh nghiệp." }]
     ]
   }
 }
